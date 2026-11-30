@@ -546,6 +546,46 @@ body > header.site-header .amm-language svg{width:20px!important;height:14px!imp
 @media(min-width:769px) and (max-width:1000px){body > header.site-header .nav-links{gap:12px!important;}}
 @media(max-width:768px){body > header.site-header .nav-links .amm-language{padding:12px 5px!important;}body > header.site-header .amm-language .amm-options{position:static;width:max-content;margin-top:5px;box-shadow:none;}}
 </style>
+<script id="amm-theme-init">try{document.documentElement.dataset.ammTheme=localStorage.getItem('amm-theme')==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.ammTheme='light'}</script>
+<style id="amm-theme-style">
+/* AMM theme: original light palette remains untouched. */
+body > header.site-header .amm-theme-toggle{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 32px!important;width:32px!important;height:32px!important;padding:0!important;margin:0!important;border:1px solid #cbd5e1!important;border-radius:5px!important;background:#fff!important;color:#334155!important;cursor:pointer;box-sizing:border-box!important;appearance:none;}
+body > header.site-header .amm-theme-toggle svg{display:block;width:22px;height:22px;fill:currentColor;pointer-events:none;}
+body > header.site-header .amm-theme-toggle:focus-visible{outline:2px solid #60a5fa;outline-offset:3px;}
+body > header.site-header .amm-theme-toggle .amm-sun,html[data-amm-theme=dark] body > header.site-header .amm-theme-toggle .amm-moon{display:none;}
+html[data-amm-theme=dark] body > header.site-header .amm-theme-toggle .amm-sun{display:block;}
+@media(min-width:769px) and (max-width:1100px){body > header.site-header .nav-links{gap:10px!important;}}
+@media(max-width:768px){body > header.site-header .amm-theme-toggle{align-self:flex-start!important;flex:0 0 32px!important;margin:0 5px 8px!important;}body > header.site-header .nav-links.is-open{max-height:calc(100dvh - 75px);overflow-y:auto;}}
+@media screen{
+html[data-amm-theme=dark]{color-scheme:dark;--bg:#0f172a;--card:#1e293b;--bg-light:#111c2e;--text:#e2e8f0;--text-dark:#e2e8f0;--muted:#a8b8cc;--text-muted:#a8b8cc;--border:#334155;--success-bg:#10362e;--success-border:#28634e;--warn-bg:#392a14;--warn-border:#795520;--warn-text:#fde68a;background:#0f172a;}
+html[data-amm-theme=dark] body{background:#0f172a!important;color:#e2e8f0!important;}
+html[data-amm-theme=dark] body > header.site-header,html[data-amm-theme=dark] body > header.site-header .nav-links.is-open{background:#172235!important;color:#e2e8f0!important;border-color:#334155!important;}
+html[data-amm-theme=dark] body > header.site-header .nav-links a,html[data-amm-theme=dark] body > header.site-header .nav-links.is-open a{color:#e2e8f0!important;border-color:#334155!important;}
+html[data-amm-theme=dark] body > header.site-header .logo{color:#93c5fd!important;}
+html[data-amm-theme=dark] body > header.site-header .logo span{color:#f59e0b!important;}
+html[data-amm-theme=dark] body > header.site-header :is(.mobile-nav-toggle,.amm-theme-toggle,.amm-language button,.amm-language .amm-options){background:#1e293b!important;color:#e2e8f0!important;border-color:#475569!important;}
+html[data-amm-theme=dark] body > header.site-header .amm-language .amm-options button:is(:hover,[aria-pressed=true]){background:#334b68!important;color:#bfdbfe!important;}
+html[data-amm-theme=dark] :is(.feature-box,.product-card,.testi-card,.calc-card,.card,.doc-card,.action-sidebar,.modal-box,.qna-item,.main-content>.container){background:#1e293b!important;color:#e2e8f0!important;border-color:#334155!important;box-shadow:0 4px 15px #0002;}
+html[data-amm-theme=dark] :is(.partners,.products-bg,.slider,.summary-pill,.addon-item,.icon-circle,.coverage-option){background:#182538!important;color:#e2e8f0!important;border-color:#475569!important;}
+html[data-amm-theme=dark] .coverage-option.active{background:#233d59!important;border-color:#93c5fd!important;}
+html[data-amm-theme=dark] .coverage-option.disabled{background:#243044!important;}
+html[data-amm-theme=dark] :is(.section-title h2,.product-card h3,.calc-card h3,.card-title,.coverage-option strong,.total-row,.main-content h1,.faq-content h1,.doc-card h2,.action-sidebar h3,.modal-header h3,.icon-circle){color:#93c5fd!important;border-color:#334155!important;}
+html[data-amm-theme=dark] :is(.subtitle,.partner-logos,.testi-author,.doc-list li,.action-sidebar p,.qna-item p,.qna-item ul,.qna-item h3,.addon-info strong,label,.hint,.empty-state,#noResult,.close-btn){color:#cbd5e1!important;}
+html[data-amm-theme=dark] .qna-item[open] summary{color:#93c5fd!important;border-color:#334155!important;}
+html[data-amm-theme=dark] :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:#101b2c!important;color:#e2e8f0!important;border-color:#475569!important;}
+html[data-amm-theme=dark] :is(input,textarea)::placeholder{color:#94a3b8!important;opacity:1;}
+html[data-amm-theme=dark] :is(.breakdown-table td,.modal-header){border-color:#475569!important;}
+html[data-amm-theme=dark] .price-highlight{background:#10362e!important;border-color:#28634e!important;}
+html[data-amm-theme=dark] .price-highlight :is(.label,.amount,.sub){color:#a7f3d0!important;}
+html[data-amm-theme=dark] :is(.note-box,.alert-box,.age-alert){background:#392a14!important;color:#fde68a!important;border-color:#a16207!important;}
+html[data-amm-theme=dark] .req{color:#fca5a5!important;}
+/* Keep white logo tiles for insurer brand artwork. */
+html[data-amm-theme=dark] .slide{background:#fff!important;color:#334155!important;border-color:#475569!important;}
+html[data-amm-theme=dark] .slider::before{background:linear-gradient(to right,#182538,transparent)!important;}
+html[data-amm-theme=dark] .slider::after{background:linear-gradient(to left,#182538,transparent)!important;}
+@media(max-width:768px){html[data-amm-theme=dark] .slider::before{background:linear-gradient(to bottom,#182538,transparent)!important;}html[data-amm-theme=dark] .slider::after{background:linear-gradient(to top,#182538,transparent)!important;}}
+}
+</style>
 </head>
 <body><header class="site-header">
 <div class="container nav-wrapper">
@@ -829,6 +869,13 @@ const trigger=box.querySelector('.amm-trigger'), options=box.querySelector('.amm
 window.addEventListener('storage',e=>{if(e.key===key){lang=valid(e.newValue);render()}});window.addEventListener('pageshow',()=>{try{lang=valid(localStorage.getItem(key))}catch(e){}render()});
 render();let pending=false;new MutationObserver(()=>{if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;render()})}}).observe(document.body,{childList:true,subtree:true,characterData:true});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();</script>
+<script id="amm-theme-script">
+(function(){const root=document.documentElement,key='amm-theme';let button;
+function read(){try{return localStorage.getItem(key)==='dark'?'dark':'light'}catch(e){return root.dataset.ammTheme==='dark'?'dark':'light'}}
+function apply(mode){root.dataset.ammTheme=mode==='dark'?'dark':'light';if(button){const dark=mode==='dark';button.setAttribute('aria-pressed',String(dark));button.setAttribute('aria-label','Dark mode / Mode gelap / 深色模式');button.title=dark?'Light mode / Mode terang / 浅色模式':'Dark mode / Mode gelap / 深色模式';}}
+function start(){const nav=document.querySelector('.site-header .nav-links');if(!nav)return;button=document.createElement('button');button.type='button';button.className='amm-theme-toggle';button.innerHTML=`<svg class="amm-moon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="currentColor"><path d="M12,21q-3.75,0-6.38-2.63T3,12T5.63,5.63T12,3q0.35,0 0.69,0.02q0.34,0.02 0.66,0.07q-1.03,0.73-1.64,1.89T11.1,7.5q0,2.25 1.57,3.82T16.5,12.9q1.38,0 2.53-0.61t1.88-1.64q0.05,0.33 0.07,0.66T21,12q0,3.75-2.63,6.38T12,21Zm0-2q2.2,0 3.95-1.21t2.55-3.16q-0.5,0.13-1,0.2t-1,0.08q-3.07,0-5.24-2.16Q9.1,10.58 9.1,7.5q0-0.5 0.08-1t0.2-1Q7.43,6.3 6.21,8.05T5,12q0,2.9 2.05,4.95T12,19Zm-0.25-6.75Z"/></svg><svg class="amm-sun" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="currentColor"><path d="M11,5V1h2V5H11Zm6.65,2.75L16.28,6.38l2.8-2.88l1.4,1.43L17.65,7.75ZM19,13V11h4v2H19ZM11,23V19h2v4H11ZM6.35,7.7L3.5,4.93l1.43-1.4L7.75,6.35L6.35,7.7Zm12.7,12.8l-2.77-2.88l1.35-1.35l2.85,2.75L19.05,20.5ZM1,13V11H5v2H1Zm3.93,7.5l-1.4-1.43l2.8-2.8l0.73,0.68l0.72,0.7L4.93,20.5Zm2.82-4.25Q6,14.5 6,12T7.75,7.75T12,6t4.25,1.75T18,12t-1.75,4.25T12,18T7.75,16.25Zm7.08-1.43Q16,13.65 16,12T14.83,9.17T12,8T9.18,9.17T8,12t1.18,2.82T12,16t2.83-1.18ZM12,12Z"/></svg>`;nav.append(button);apply(read());button.addEventListener('click',()=>{const mode=root.dataset.ammTheme==='dark'?'light':'dark';try{localStorage.setItem(key,mode)}catch(e){}apply(mode)});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();window.addEventListener('storage',e=>{if(e.key===key||e.key===null)apply(read())});window.addEventListener('pageshow',()=>apply(read()));
 })();</script>
 </body>
 </html>
