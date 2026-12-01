@@ -775,9 +775,10 @@ body > header.site-header .mobile-nav-toggle .menu-icon::after {
 <div class="form-group">
 <label for="nilaiDiskon">Nilai Diskon</label>
 <input id="nilaiDiskon" type="number" min="0" step="any" inputmode="decimal" placeholder="Masukkan nilai diskon" value="0">
-<div class="hint">Diskon memotong premi di luar biaya administrasi.</div>
+<div class="hint" id="discountHint" aria-live="polite">Diskon maksimal 25% dari subtotal premi sebelum biaya administrasi.</div>
 </div>
 </div>
+<div class="form-group"><label for="biayaAdministrasi">Biaya Administrasi (Rp)</label><div class="input-prefix"><span>Rp</span><input id="biayaAdministrasi" type="text" inputmode="numeric" value="100.000" autocomplete="off"/></div><div class="hint">Dapat disesuaikan, termasuk Rp 0.</div></div>
 <div class="form-group">
 <label>Jenis Perlindungan Utama<span class="req">*</span></label>
 <div class="coverage-toggle">
@@ -943,7 +944,21 @@ body > header.site-header .mobile-nav-toggle .menu-icon::after {
 <script>
     const CURRENT_YEAR = new Date().getFullYear();
     const ADMIN_WA = '6282121647215';
-    const BIAYA_ADMINISTRASI = 100000;
+    const MAX_DISCOUNT = 0.25;
+    const adminInput = document.getElementById('biayaAdministrasi');
+    const discountField = document.getElementById('nilaiDiskon');
+    const discountTypeField = document.getElementById('jenisDiskon');
+    adminInput.addEventListener('input', function () {
+      const raw = this.value.replace(/[^0-9]/g, '');
+      this.value = raw ? Number(raw).toLocaleString('id-ID', {maximumFractionDigits:0}) : '';
+    });
+    function syncDiscountLimit() {
+      if (discountTypeField.value === 'persen') discountField.max = '25';
+      else discountField.removeAttribute('max');
+      document.getElementById('discountHint').textContent = 'Diskon maksimal 25% dari subtotal premi sebelum biaya administrasi.';
+    }
+    discountTypeField.addEventListener('change', syncDiscountLimit);
+    syncDiscountLimit();
 
     // Ganti path berikut sesuai lokasi file logo (PNG/JPG) di website.
     const LOGO_PDF = {
@@ -1254,11 +1269,20 @@ body > header.site-header .mobile-nav-toggle .menu-icon::after {
       // Diskon memotong premi sebelum biaya administrasi.
       const subtotalBeforeDiscount = basePremium + loadingPremium + totalExt;
       const discountType = document.getElementById('jenisDiskon').value;
-      const discountInput = Math.max(0, Number(document.getElementById('nilaiDiskon').value) || 0);
+      const adminFee = Number(adminInput.value.replace(/[^0-9]/g, ''));
+      if (!Number.isSafeInteger(adminFee) || adminFee < 0) { alert('Biaya administrasi tidak valid.'); adminInput.focus(); return; }
+      adminInput.value = adminFee.toLocaleString('id-ID');
+      const requestedDiscount = Math.max(0, Number(discountField.value) || 0);
+      const maxDiscount = Math.floor(subtotalBeforeDiscount * MAX_DISCOUNT);
+      const discountInput = Math.min(requestedDiscount, discountType === 'persen' ? 25 : maxDiscount);
       const discountRaw = discountType === 'persen' ? subtotalBeforeDiscount * discountInput / 100 : discountInput;
-      const discountAmount = Math.min(subtotalBeforeDiscount, discountRaw);
+      const discountAmount = Math.min(maxDiscount, Math.round(discountRaw));
+      discountField.value = String(discountInput);
+      if (discountType === 'rupiah') discountField.max = String(maxDiscount);
+      document.getElementById('discountHint').textContent = (requestedDiscount > discountInput ? 'Diskon otomatis dibatasi. ' : '') + 'Maksimal 25% (' + formatRp(maxDiscount) + ') dari subtotal premi.';
       const premiumAfterDiscount = subtotalBeforeDiscount - discountAmount;
-      const finalTotal = premiumAfterDiscount + BIAYA_ADMINISTRASI;
+      const finalTotal = premiumAfterDiscount + adminFee;
+      document.getElementById('resAdminFee').textContent = formatRp(adminFee);
 
       // Update Summary UI
       const wilayahLabel = wilayah === 'W1' ? 'Wilayah 1' : wilayah === 'W2' ? 'Wilayah 2' : 'Wilayah 3';
@@ -1326,18 +1350,27 @@ body > header.site-header .mobile-nav-toggle .menu-icon::after {
       if (age > 10) {
         noteHtml += ' Kendaraan usia &gt; 10 tahun otomatis dialihkan ke perlindungan TLO.';
       }
-      noteHtml += ' Diskon mengurangi premi sebelum biaya administrasi. Biaya Administrasi Rp 100.000 ditambahkan setelah diskon. Biaya meterai (jika berlaku) belum termasuk.';
+      noteHtml += ' Diskon mengurangi premi sebelum biaya administrasi. Biaya Administrasi ' + formatRp(adminFee) + ' ditambahkan setelah diskon. Biaya meterai (jika berlaku) belum termasuk.';
       document.getElementById('resNote').innerHTML = noteHtml;
 
       // Tampilkan hasil setelah kalkulasi berhasil.
       document.getElementById('emptyState').style.display = 'none';
       document.getElementById('resultContent').style.display = 'block';
+      savePremiumDetails();
     });
 
     // Simpan rincian hasil hitung terakhir untuk dokumen PDF.
     let lastPremiumDetails = null;
-    document.getElementById('premiForm').addEventListener('submit', function () {
-      setTimeout(function () {
+    function invalidatePremiumDetails() {
+      lastPremiumDetails = null;
+      document.getElementById('resultContent').style.display = 'none';
+      document.getElementById('emptyState').style.display = 'block';
+      syncDiscountLimit();
+    }
+    document.getElementById('premiForm').addEventListener('input', invalidatePremiumDetails);
+    document.getElementById('premiForm').addEventListener('change', invalidatePremiumDetails);
+    document.getElementById('providerAsuransi').addEventListener('change', invalidatePremiumDetails);
+    function savePremiumDetails() {
         const val = id => (document.getElementById(id)?.textContent || '').trim();
         if (document.getElementById('resultContent').style.display === 'none') return;
         lastPremiumDetails = {
@@ -1355,11 +1388,10 @@ body > header.site-header .mobile-nav-toggle .menu-icon::after {
           terorisme: document.getElementById('rowTs').style.display !== 'none' ? val('resTs') + ' (' + val('resTsPct') + ')' : null,
           bengkel: document.getElementById('rowBr').style.display !== 'none' ? val('resBr') + ' (' + val('resBrPct') + ')' : null,
           tjh: document.getElementById('rowTjh').style.display !== 'none' ? val('resTjh') + ' (Limit ' + val('resTjhLimit') + ')' : null,
-          administrasi: formatRp(BIAYA_ADMINISTRASI),
+          administrasi: val('resAdminFee'),
           tanggal: new Date().toLocaleDateString('id-ID', {day:'2-digit', month:'long', year:'numeric'})
         };
-      }, 0);
-    });
+    }
 
     // Memuat logo sebagai gambar agar dapat disisipkan ke dokumen PDF.
     function loadLogoForPdf(src) {
