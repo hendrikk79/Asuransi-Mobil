@@ -779,6 +779,7 @@ body > header.site-header .mobile-nav-toggle .menu-icon::after {
 </div>
 </div>
 <div class="form-group"><label for="biayaAdministrasi">Biaya Administrasi (Rp)</label><div class="input-prefix"><span>Rp</span><input id="biayaAdministrasi" type="text" inputmode="numeric" value="100.000" autocomplete="off"/></div><div class="hint">Dapat disesuaikan, termasuk Rp 0.</div></div>
+<div class="form-group"><label for="biayaGatewayVA">Biaya Gateway Payment VA (Rp)</label><div class="input-prefix"><span>Rp</span><input id="biayaGatewayVA" type="text" inputmode="numeric" placeholder="0" autocomplete="off"/></div><div class="hint">Opsional. Kosongkan atau isi 0 jika tidak ada biaya.</div></div>
 <div class="form-group">
 <label>Jenis Perlindungan Utama<span class="req">*</span></label>
 <div class="coverage-toggle">
@@ -920,6 +921,10 @@ body > header.site-header .mobile-nav-toggle .menu-icon::after {
 <td>Biaya Administrasi</td>
 <td id="resAdminFee">Rp 100.000</td>
 </tr>
+<tr id="rowGatewayVA" style="display:none;">
+<td>Biaya Gateway Payment VA</td>
+<td id="resGatewayVA">Rp 0</td>
+</tr>
 <tr class="total-row">
 <td>Total Premi yang Harus Dibayar</td>
 <td id="resTotalBottom">Rp 0</td>
@@ -946,8 +951,13 @@ body > header.site-header .mobile-nav-toggle .menu-icon::after {
     const ADMIN_WA = '6282121647215';
     const MAX_DISCOUNT = 0.25;
     const adminInput = document.getElementById('biayaAdministrasi');
+    const gatewayVAInput = document.getElementById('biayaGatewayVA');
     const discountField = document.getElementById('nilaiDiskon');
     const discountTypeField = document.getElementById('jenisDiskon');
+    gatewayVAInput.addEventListener('input', function () {
+      const raw = this.value.replace(/[^0-9]/g, '');
+      this.value = raw ? Number(raw).toLocaleString('id-ID', {maximumFractionDigits:0}) : '';
+    });
     adminInput.addEventListener('input', function () {
       const raw = this.value.replace(/[^0-9]/g, '');
       this.value = raw ? Number(raw).toLocaleString('id-ID', {maximumFractionDigits:0}) : '';
@@ -1281,7 +1291,11 @@ body > header.site-header .mobile-nav-toggle .menu-icon::after {
       if (discountType === 'rupiah') discountField.max = String(maxDiscount);
       document.getElementById('discountHint').textContent = (requestedDiscount > discountInput ? 'Diskon otomatis dibatasi. ' : '') + 'Maksimal 25% (' + formatRp(maxDiscount) + ') dari subtotal premi.';
       const premiumAfterDiscount = subtotalBeforeDiscount - discountAmount;
-      const finalTotal = premiumAfterDiscount + adminFee;
+      const gatewayVAFee = Number(gatewayVAInput.value.replace(/[^0-9]/g, ''));
+      if (!Number.isSafeInteger(gatewayVAFee) || gatewayVAFee < 0) { alert('Biaya Gateway Payment VA tidak valid.'); gatewayVAInput.focus(); return; }
+      const finalTotal = premiumAfterDiscount + adminFee + gatewayVAFee;
+      document.getElementById('rowGatewayVA').style.display = gatewayVAFee > 0 ? 'table-row' : 'none';
+      document.getElementById('resGatewayVA').textContent = formatRp(gatewayVAFee);
       document.getElementById('resAdminFee').textContent = formatRp(adminFee);
 
       // Update Summary UI
@@ -1389,6 +1403,7 @@ body > header.site-header .mobile-nav-toggle .menu-icon::after {
           bengkel: document.getElementById('rowBr').style.display !== 'none' ? val('resBr') + ' (' + val('resBrPct') + ')' : null,
           tjh: document.getElementById('rowTjh').style.display !== 'none' ? val('resTjh') + ' (Limit ' + val('resTjhLimit') + ')' : null,
           administrasi: val('resAdminFee'),
+          gatewayVA: document.getElementById('rowGatewayVA').style.display !== 'none' ? val('resGatewayVA') : null,
           tanggal: new Date().toLocaleDateString('id-ID', {day:'2-digit', month:'long', year:'numeric'})
         };
     }
@@ -1475,7 +1490,7 @@ body > header.site-header .mobile-nav-toggle .menu-icon::after {
           pdf.setFont('helvetica',bold?'bold':'normal'); pdf.setFontSize(9.5);
           pdf.setTextColor(35,45,58); pdf.text(label,L,y);
           pdf.text(lines,R,y,{align:'right'});
-          y += Math.max(6,lines.length*4.5);
+          y += Math.max(d.gatewayVA ? 5.5 : 6,lines.length*4.5);
         };
         // Data tertanggung
         section('DATA TERTANGGUNG');
@@ -1533,6 +1548,7 @@ body > header.site-header .mobile-nav-toggle .menu-icon::after {
         pdf.setFontSize(9.5);
         pdf.setTextColor(35, 45, 58);
         row('Biaya Administrasi', d.administrasi);
+        if (d.gatewayVA) row('Biaya Gateway Payment VA', d.gatewayVA);
 
         y += 1;
         pdf.setDrawColor(160, 174, 192);
@@ -1552,6 +1568,7 @@ body > header.site-header .mobile-nav-toggle .menu-icon::after {
         pdf.text(noteLines,L,y); y += noteLines.length*4 + 12;
 
         // Tanggal dibuat dan bagian tanda tangan.
+        if (d.gatewayVA && y + 25 > 267) { pdf.addPage(); y = 18; }
         pdf.setFont('helvetica','normal'); pdf.setFontSize(9.5); pdf.setTextColor(35,45,58);
         pdf.text('Jakarta, ' + d.tanggal,R,y,{align:'right'}); y += 7;
         pdf.text('Hormat kami,',R,y,{align:'right'}); y += 18;
@@ -1632,6 +1649,7 @@ body > header.site-header .mobile-nav-toggle .menu-icon::after {
         if(d.bengkel)row('Bengkel Resmi (Authorized)',d.bengkel); if(d.tjh)row('TJH Pihak Ketiga',d.tjh);
         pdf.setDrawColor(160,174,192); pdf.setLineWidth(.3); pdf.line(L,y,R,y); y+=4;
         row('Subtotal',d.subtotal,true); if(d.diskonAktif)row('Diskon ('+d.diskonLabel+')','- '+d.diskon,true); row('Biaya Administrasi',d.administrasi);
+        if (d.gatewayVA) row('Biaya Gateway Payment VA',d.gatewayVA);
         // Total dibuat ringkas, tanpa bidang latar biru.
         y+=1; const totalW=94,totalX=R-totalW; pdf.setDrawColor(...primary); pdf.setLineWidth(.45); pdf.line(totalX,y,R,y); y+=6;
         pdf.setFont('helvetica','bold'); pdf.setFontSize(9); pdf.setTextColor(...ink); pdf.text(isReceipt?'TOTAL DIBAYARKAN':'TOTAL TAGIHAN PREMI',totalX,y);
