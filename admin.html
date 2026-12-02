@@ -1863,5 +1863,14 @@ body > footer .footer-bottom {
 })();
 </script>
     
+<script id="amm-admin-footer-language">
+(()=>{
+const maps={"en": {"Konsultan & Agen Asuransi Kendaraan Bermotor. Melayani pembuatan polis baru, perpanjangan polis, dan konsultasi klaim.": "Motor Insurance Consultant & Agent. Providing new policies, policy renewals and claims consultation.", "Konsultan & Agen Asuransi Kendaraan Bermotor. Melayani pembuatan polis baru, perpanjangan polis, dan konsultasi klaim. Semua asuransi yang berkerjasama dengan saya berizin dan diawasi oleh Otoritas Jasa Keuangan (OJK).": "Motor Insurance Consultant & Agent. Providing new policies, policy renewals and claims consultation. All insurance companies I work with are licensed and supervised by the Financial Services Authority (OJK).", "Kontak Langsung": "Direct Contact", "Jam Layanan": "Business Hours", "Senin - Jumat: 09.00 - 16.00 WIB": "Monday - Friday: 09:00 - 16:00 WIB", "Sabtu: 09.00 - 14.00 WIB": "Saturday: 09:00 - 14:00 WIB", "Bantuan Darurat Klaim: 24 Jam": "Emergency Claims Assistance: 24 Hours", "© 2026 Asuransi Mobil Mudah. Seluruh Hak Cipta Dilindungi.": "© 2026 Asuransi Mobil Mudah. All Rights Reserved.", "Jakarta, Bogor, Depok, Tangerang, Bekasi": "Jakarta, Bogor, Depok, Tangerang, Bekasi"}, "zh": {"Konsultan & Agen Asuransi Kendaraan Bermotor. Melayani pembuatan polis baru, perpanjangan polis, dan konsultasi klaim.": "机动车保险顾问及代理。提供新保单办理、保单续保及理赔咨询服务。", "Konsultan & Agen Asuransi Kendaraan Bermotor. Melayani pembuatan polis baru, perpanjangan polis, dan konsultasi klaim. Semua asuransi yang berkerjasama dengan saya berizin dan diawasi oleh Otoritas Jasa Keuangan (OJK).": "机动车保险顾问及代理。提供新保单办理、保单续保及理赔咨询服务。与我合作的所有保险公司均获得印度尼西亚金融服务管理局（OJK）许可并受其监管。", "Kontak Langsung": "直接联系", "Jam Layanan": "服务时间", "Senin - Jumat: 09.00 - 16.00 WIB": "周一至周五：09:00 - 16:00 WIB", "Sabtu: 09.00 - 14.00 WIB": "周六：09:00 - 14:00 WIB", "Bantuan Darurat Klaim: 24 Jam": "紧急理赔援助：24小时", "© 2026 Asuransi Mobil Mudah. Seluruh Hak Cipta Dilindungi.": "© 2026 Asuransi Mobil Mudah。保留所有权利。", "Jakarta, Bogor, Depok, Tangerang, Bekasi": "雅加达、茂物、德波、丹格朗、勿加泗"}};
+const nodes=[];
+function render(){let lang='id';try{lang=localStorage.getItem('amm-language')||'id'}catch(e){};for(const [node,source] of nodes){node.nodeValue=maps[lang]?.[source.trim()]?source.replace(source.trim(),()=>maps[lang][source.trim()]):source;}}
+function start(){const footer=document.querySelector('body > footer');if(!footer)return;const walker=document.createTreeWalker(footer,NodeFilter.SHOW_TEXT);let n;while(n=walker.nextNode()){if(n.parentElement.closest('h3,svg')||!n.nodeValue.trim())continue;nodes.push([n,n.nodeValue]);}render();window.addEventListener('storage',e=>{if(e.key==='amm-language'||e.key===null)render()});window.addEventListener('pageshow',render);}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
 </body>
 </html>
